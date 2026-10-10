@@ -1,30 +1,28 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:pharos/main.dart';
+import 'package:pharos/account_store.dart';
+import 'package:pharos/native/pharos_native.dart';
+import 'package:pharos/screens/auth_screen.dart';
+import 'test_app.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const PharosApp());
+  testWidgets('sign-in rejects a short password; the mobile number is shown from the SIM, never typed', (tester) async {
+    AccountStore.dirOverride = await tester.runAsync(() => Directory.systemTemp.createTemp('pharos_widget'));
+    await tester.pumpWidget(testApp(AuthScreen(simLoader: () async => [const SimInfo(1, 'airtel', '+919000000001')])));
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump();
+    }
+    // sign-up form (no account yet): name + password are the only text fields, the number is plain text
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('+919000000001'), findsOneWidget);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.enterText(find.byType(TextFormField).at(0), 'Asha Rao');
+    await tester.enterText(find.byType(TextFormField).at(1), 'short');
+    await tester.ensureVisible(find.text('CREATE PROTOCOL'));
+    await tester.tap(find.text('CREATE PROTOCOL'));
     await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Password must be at least 8 characters long'), findsOneWidget);
   });
 }

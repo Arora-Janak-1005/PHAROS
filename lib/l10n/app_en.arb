@@ -1,0 +1,303 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "statusEnabled": "Enabled",
+  "statusDisabled": "Disabled",
+  "drawerActive": "Status: Active",
+  "drawerProfile": "Profile",
+  "drawerPreferences": "Preferences",
+  "drawerSetup": "Setup checklist",
+  "drawerCaptureLab": "Capture Lab",
+  "drawerContact": "Contact Us",
+  "drawerCredits": "Credits",
+  "drawerSignOut": "Sign Out",
+  "authSubtitleLogin": "Authenticate to continue",
+  "authSubtitleSignup": "Register new agent",
+  "authSubtitleReset": "Set a new password for this SIM number",
+  "authName": "Your Name",
+  "authMobile": "Mobile Number (from your SIM)",
+  "authMobileChoose": "Mobile Number (choose a SIM)",
+  "authReading": "Reading the SIMs in this phone...",
+  "authNoNumber": "No number available",
+  "authRecheck": "Check the SIMs again",
+  "authSimHelper": "SIM {slot} - {carrier}",
+  "@authSimHelper": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      },
+      "carrier": {
+        "type": "String"
+      }
+    }
+  },
+  "authSimHelperPlain": "SIM {slot}",
+  "@authSimHelperPlain": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "authSimItem": "SIM {slot}: {number}",
+  "@authSimItem": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "authPassword": "Password",
+  "authNewPassword": "New password",
+  "authSubmit": "SUBMIT",
+  "authCreate": "CREATE PROTOCOL",
+  "authSetNew": "SET NEW PASSWORD",
+  "authToSignup": "No active user? Sign up here.",
+  "authToLogin": "Existing user? Log in here.",
+  "authBackToLogin": "Back to log in.",
+  "authForgot": "Forgot password? Set a new one for this SIM number",
+  "authNameRequired": "Please enter your name",
+  "authNameLong": "Name must be 30 characters or less",
+  "authPassRequired": "Please enter a password",
+  "authPassShort": "Password must be at least 8 characters long",
+  "authNoSim": "No SIM card found in this phone.",
+  "authSimHidden": "The SIM in this phone does not share its mobile number, so PHAROS cannot sign you in with it.",
+  "authSimDenied": "PHAROS needs the Phone permission to read the number of your SIM. Allow it and check again.",
+  "authSimBlocked": "The Phone permission is blocked. Allow it in Settings > Apps > PHAROS > Permissions, then check again.",
+  "authSimReadFail": "Could not read the SIMs: {error}",
+  "@authSimReadFail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "authPickSim": "No SIM number to use. See the message under Mobile Number.",
+  "authNoAccount": "No account for this number yet. Tap Sign up here first.",
+  "authWrongPass": "Wrong password for this number.",
+  "authExists": "An account already exists for this number. Log in, or use Forgot password.",
+  "authPassChanged": "Password changed. Log in with the new password.",
+  "authLoginOk": "Login Successful!",
+  "authSignupOk": "Sign Up Successful!",
+  "homeIntro1": "PHAROS is an advanced cybersecurity application designed to detect voice phishing and deepfakes via real-time microphone monitoring.",
+  "homeIntro2": "It utilizes a persistent background engine for continuous audio capture during active calls to package and analyze voice data securely.",
+  "homeOpenDashboard": "OPEN DASHBOARD",
+  "homeSetup": "SETUP CHECKLIST  {done}/{total}",
+  "@homeSetup": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "protChecking": "Checking protection...",
+  "protOk": "Protected",
+  "protOkSub": "Calls are checked while you talk. The engine is online.",
+  "protLimited": "Protection limited",
+  "protBad": "Not protected",
+  "issueMic": "Microphone permission is missing, so PHAROS cannot listen to calls.",
+  "issueService": "The PHAROS listening service is not running.",
+  "issueEngineOff": "The engine switch is off, so calls are not checked for scams.",
+  "issueEngineUnset": "The engine address or access token is missing.",
+  "issueEngineDown": "The engine cannot be reached, so calls would not be checked.",
+  "issueNotif": "Notifications are off, so scam alerts cannot appear on screen (vibration still works).",
+  "issueNotPriv": "This phone is not set up for call-audio capture, so PHAROS can only hear through the microphone (speakerphone).",
+  "fixAllowMic": "Allow microphone",
+  "fixStart": "Start listening",
+  "fixTurnOn": "Turn on",
+  "fixSetEngine": "Set engine",
+  "fixRetry": "Check again",
+  "fixAllowNotif": "Allow notifications",
+  "protDetails": "Open the setup checklist",
+  "consentTitle": "Send call audio to the engine?",
+  "consentBody": "While a call is in progress, its audio (the other person and you) is sent to the engine address you set so it can be checked for scams. Only turn this on for a server you control, and only for calls you are allowed to analyse.",
+  "consentTurnOn": "Turn on",
+  "setupTitle": "SETUP",
+  "setupWelcome": "Welcome, {name}",
+  "@setupWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setupIntro": "Let us make sure PHAROS can protect your calls. Each step below shows whether it is done, and fixes it with one tap.",
+  "setupHowTitle": "How PHAROS protects you",
+  "setupHow1": "It listens only while a call is in progress.",
+  "setupHow2": "The call audio travels over a secure (https) connection to your PHAROS engine, which checks it for scam tactics and does not store it. Your name, your number and the caller number are never sent.",
+  "setupHow3": "If a call looks like a scam you get a notification and a vibration right away, with the reason.",
+  "setupHow4": "After the call you can tell PHAROS whether it was right. You can switch the engine off at any time in Preferences.",
+  "setupSteps": "Your checklist",
+  "stepMic": "Microphone",
+  "stepMicSub": "Lets PHAROS hear the call. It listens only while a call is active.",
+  "stepNotif": "Notifications",
+  "stepNotifSub": "Lets scam alerts appear on the screen during a call.",
+  "stepPhone": "Phone and SIM number",
+  "stepPhoneSub": "Used only to show your SIM number at sign-in. It never leaves this phone.",
+  "stepBattery": "Background use",
+  "stepBatterySub": "Stops the phone from putting PHAROS to sleep during a call.",
+  "stepPriv": "Call-audio capture",
+  "stepPrivOk": "This phone lets PHAROS hear both sides of a call.",
+  "stepPrivNo": "This phone is not set up for it: PHAROS hears only through the microphone (use speakerphone).",
+  "stepEngine": "Engine address and token",
+  "stepEngineUnset": "Not set yet. Add the address and token you were given.",
+  "stepEngineTesting": "Testing the connection...",
+  "stepSwitch": "Send call audio to the engine",
+  "stepSwitchSub": "Needed for scam detection. It asks for your consent first.",
+  "stepDone": "Done",
+  "stepFix": "Fix",
+  "stepOpenPrefs": "Open Preferences",
+  "stepTest": "Test",
+  "setupAllSet": "You are all set. PHAROS will check your calls.",
+  "setupHelp": "Questions or a problem? Contact us",
+  "contactTitle": "CONTACT US",
+  "contactIntro": "Send us a question, a problem or a suggestion. It reaches us as an SMS.",
+  "contactType": "What is it about?",
+  "contactQuestion": "Question",
+  "contactProblem": "Problem",
+  "contactSuggestion": "Suggestion",
+  "contactOther": "Other",
+  "contactMessage": "Your message",
+  "contactHint": "Write your query here",
+  "contactPreview": "This is the SMS that will be sent:",
+  "contactSend": "SEND AS SMS",
+  "contactNote": "This opens your messaging app with the message ready. Tap send there. Normal SMS charges apply.",
+  "contactEmpty": "Please write your message first",
+  "contactShort": "Please write at least 10 characters",
+  "contactFailed": "No messaging app could be opened. The message was copied: paste it into an SMS to {number}.",
+  "@contactFailed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "setTitle": "PREFERENCES",
+  "setLanguage": "Language",
+  "setLanguageHint": "Used for the app, alerts and notifications.",
+  "setPermHeader": "App Permissions",
+  "setPermHint": "Tap a permission to open system settings.",
+  "setMic": "Microphone",
+  "setNotif": "Notifications (alerts)",
+  "setPriv": "Privileged capture (call audio)",
+  "setPrivOk": "System app: call-audio sources allowed",
+  "setPrivNo": "Normal app: mic fallback only",
+  "setCapture": "Capture",
+  "setChunk": "Chunk length",
+  "setChunkHint": "Audio is cut into windows this long and handed to the AI engine. Applies from the next call.",
+  "setSplit": "Separate caller and my voice",
+  "setSplitHint": "Cellular calls: the other party and you arrive as separate chunks (needs privileged install). Off = one mixed track.",
+  "setOverlap": "1 s overlap between chunks",
+  "setOverlapHint": "Stops words being cut at chunk edges.",
+  "setKeep": "Keep chunks on disk (debug)",
+  "setKeepHint": "Saves the last 100 chunks as WAV for testing. Off by default: call audio is not stored.",
+  "setEngine": "AI engine",
+  "setSend": "Send call audio to the engine",
+  "setSendHint": "Off by default. Needed for scam detection: audio leaves this phone for the server below.",
+  "setAddress": "Engine address",
+  "setToken": "Access token",
+  "setTokenSaved": "saved - type to replace",
+  "setTokenHint": "shared secret",
+  "setSave": "Save",
+  "setSaveTest": "Save & test connection",
+  "setSaved": "Engine settings saved. Applies from the next call.",
+  "setCaptureLab": "Capture Lab",
+  "setCaptureLabSub": "Cellular: {call}   VoIP: {voip}",
+  "@setCaptureLabSub": {
+    "placeholders": {
+      "call": {
+        "type": "String"
+      },
+      "voip": {
+        "type": "String"
+      }
+    }
+  },
+  "dashCall": "CALL",
+  "dashCapture": "CAPTURE",
+  "dashService": "SERVICE",
+  "dashIdle": "IDLE",
+  "dashCellular": "CELLULAR",
+  "dashVoip": "VOIP",
+  "dashManual": "MANUAL",
+  "dashRecording": "RECORDING",
+  "dashSleeping": "SLEEPING",
+  "dashOn": "ON",
+  "dashOff": "OFF",
+  "verdictScam": "LIKELY SCAM",
+  "verdictWarn": "SUSPICIOUS",
+  "verdictSafe": "LOOKS SAFE",
+  "fbRealScam": "Real scam",
+  "fbFalseAlarm": "False alarm",
+  "fbThanks": "Thanks, noted.",
+  "engineOnline": "ENGINE ONLINE  {sec} s",
+  "@engineOnline": {
+    "placeholders": {
+      "sec": {
+        "type": "String"
+      }
+    }
+  },
+  "engineUnreachable": "ENGINE UNREACHABLE: call not analysed",
+  "engineHeard": "Heard: {text}",
+  "@engineHeard": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "metricSource": "SOURCE",
+  "metricChunks": "CHUNKS",
+  "metricLevel": "LEVEL",
+  "metricSplit": "SPLIT",
+  "lastChunk": "Last chunk: {info}",
+  "@lastChunk": {
+    "placeholders": {
+      "info": {
+        "type": "String"
+      }
+    }
+  },
+  "captureStart": "START CAPTURE (TEST, MIC)",
+  "captureStop": "STOP CAPTURE (TEST)",
+  "testWarning": "Test warning",
+  "testScam": "Test scam",
+  "profileTitle": "PROFILE",
+  "profileNoNumber": "No number provided",
+  "creditsTitle": "CREDITS",
+  "creditsMentor": "MENTOR",
+  "creditsGuidance": "GUIDANCE",
+  "creditsDevelopers": "DEVELOPERS",
+  "adviceButton": "What to do now",
+  "adviceFollowUp": "Your last call looked like a scam",
+  "adviceTitle": "If this was a scam call",
+  "adviceSub": "PHAROS can be wrong, but these steps cost nothing.",
+  "adviceAlways": "Hang up if the call is still on. Do not call back the number that rang you.",
+  "adviceOtp": "You were asked for an OTP, PIN or card details. Never share them. If you already did, call your bank at once on the number printed on your card and ask them to block the card or account.",
+  "adviceMoney": "You were asked for money or fees. Do not send anything. If you already paid, call 1930 immediately: the sooner it is reported, the better the chance of stopping the transfer.",
+  "adviceRemote": "You were asked to install an app or share your screen. Do not. If you already did, uninstall that app, switch on airplane mode and call your bank from another phone.",
+  "adviceThreat": "Police, courts, banks and government offices do not threaten arrest or blocking over a phone call, and do not ask you to stay on the line.",
+  "adviceSecret": "A caller who tells you to keep it secret or not to hang up is a warning sign. Tell a family member or a friend what happened.",
+  "adviceAuthority": "Check who they claim to be: call that organisation yourself on its official number, never one the caller gave you.",
+  "adviceUrgent": "Pressure to act right now is how scammers stop you from thinking. A real office will let you check first.",
+  "adviceVoice": "The voice may be AI-generated. Even if it sounds like someone you know, call that person back on their own number.",
+  "adviceCall": "Call 1930 (cyber-fraud helpline)",
+  "adviceReport": "Report on cybercrime.gov.in",
+  "adviceFailed": "Could not open it. Dial 1930 or visit cybercrime.gov.in.",
+  "adviceClose": "Close",
+  "authShowPass": "Show password",
+  "authHidePass": "Hide password",
+  "profileChangeName": "Change name",
+  "profileChangePass": "Change password",
+  "profileCurrentPass": "Current password",
+  "profileNameChanged": "Name updated.",
+  "profilePassChanged": "Password changed.",
+  "profileWrongCurrent": "The current password is wrong."
+}

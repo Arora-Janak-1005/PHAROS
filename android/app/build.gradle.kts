@@ -19,7 +19,9 @@ android {
         applicationId = "com.example.pharos"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // ponytail: Android 12+ only. PHAROS targets a rooted Android 14 phone; AudioManager mode
+        // listeners need API 31 and call-capture rules differ below that, so no version guards.
+        minSdk = 31
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -42,4 +44,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

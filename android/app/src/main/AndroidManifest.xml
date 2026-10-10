@@ -1,14 +1,31 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Privileged: lets AudioRecord use VOICE_CALL / VOICE_UPLINK / VOICE_DOWNLINK / REMOTE_SUBMIX.
+         Only granted when the APK is installed under /system/priv-app AND allowlisted in
+         /system/etc/permissions (tools/privapp.sh does both). On a normal install it is simply
+         not granted and PHAROS falls back to the mic. Every privileged permission declared here
+         MUST also be in that allowlist, or a priv-app can fail to boot. -->
+    <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Only used by EngineSink, and only when the user turns "Send call audio to the engine" on in Settings.
+         Cleartext is allowed so the engine can be a laptop on the same Wi-Fi / USB (adb reverse); use an https tunnel for anything else. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only used by Sims.kt: the sign-in screen offers the numbers of the SIMs in the phone instead of a typed number.
+         Both are ordinary runtime permissions (not privileged), so they need no entry in the privapp allowlist. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
+    <!-- Only so the setup checklist can offer to exempt PHAROS from battery optimisation (the system asks the user). -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <application
-        android:label="pharos"
+        android:label="PHAROS"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -38,18 +55,13 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        
+
+        <receiver android:name=".FeedbackReceiver" android:exported="false" />
+
         <service
-            android:name="id.flutter.flutter_background_service.BackgroundService"
-            android:foregroundServiceType="microphone"
-            android:exported="true" />
-            
-        <service android:label="notifications" android:name="notification.listener.service.NotificationListener"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
+            android:name=".PharosService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
@@ -60,6 +72,15 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- "What to do now" opens the dialer on 1930 and the cybercrime.gov.in page -->
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>

@@ -1,14 +1,72 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../main.dart'; // To access DashboardScreen
+import '../tracking.dart';
+import '../l10n/app_localizations.dart';
+import '../protection.dart';
+import '../advice.dart';
+import '../protection_fixes.dart';
+import '../user_session.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/protection_banner.dart';
+import '../widgets/scam_followup.dart';
+import 'dashboard_screen.dart';
+import 'setup_screen.dart';
 
-class MainScreen extends StatelessWidget {
+class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
+  Snapshot? _snap; // null until the first reading (the banner shows "checking")
+  bool _busy = false;
+  bool _hideScam = false; // the user closed the "what to do now" card
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh(); // e.g. back from the system settings page
+  }
+
+  Future<void> _refresh() async {
+    try {
+      final s = await Snapshot.read();
+      if (mounted) setState(() => _snap = s);
+    } catch (e) {
+      debugPrint('[PHAROS] status check failed: $e');
+    }
+  }
+
+  Future<void> _fix(Issue issue) async {
+    setState(() => _busy = true);
+    await fixIssue(context, issue);
+    await _refresh();
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _open(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    _refresh(); // Preferences or the checklist may have changed what is true
+  }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final t = AppLocalizations.of(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -32,16 +90,14 @@ class MainScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(24.0),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight:
-                            constraints.maxHeight -
-                            48, // Accounts for top/bottom padding
+                        minHeight: constraints.maxHeight - 48, // Accounts for top/bottom padding
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Image.asset('assets/logo.jpg', height: 120),
-                          SizedBox(height: constraints.maxHeight * 0.05),
+                          Image.asset('assets/logo.jpg', height: 96),
+                          SizedBox(height: constraints.maxHeight * 0.04),
                           ShaderMask(
                             shaderCallback: (bounds) => LinearGradient(
                               colors: [
@@ -49,32 +105,38 @@ class MainScreen extends StatelessWidget {
                                 colorScheme.secondary,
                               ],
                             ).createShader(bounds),
-                            child: const Text(
-                              'JANAK ARORA',
+                            child: Text(
+                              UserSession.name,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: 4,
+                                letterSpacing: nameTracking(UserSession.name, 4),
                                 height: 1.2,
                                 color: Color.fromARGB(255, 5, 64, 201),
                               ),
                             ),
                           ),
-                          SizedBox(height: constraints.maxHeight * 0.05),
+                          SizedBox(height: constraints.maxHeight * 0.03),
+                          ProtectionBanner(
+                            snap: _snap,
+                            busy: _busy,
+                            onFix: _fix,
+                            onDetails: () => _open(const SetupScreen()),
+                          ),
+                          if (_snap?.scamTags != null && !_hideScam) ...[
+                            SizedBox(height: constraints.maxHeight * 0.02),
+                            ScamFollowUp(tags: parseTags(_snap!.scamTags), onClose: () => setState(() => _hideScam = true)),
+                          ],
+                          SizedBox(height: constraints.maxHeight * 0.03),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(24),
                             child: BackdropFilter(
                               filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
                               child: Container(
-                                padding: const EdgeInsets.all(32),
+                                padding: const EdgeInsets.all(20),
                                 decoration: BoxDecoration(
-                                  color: const Color.fromARGB(
-                                    255,
-                                    255,
-                                    255,
-                                    255,
-                                  ),
+                                  color: const Color.fromARGB(255, 255, 255, 255),
                                   borderRadius: BorderRadius.circular(24),
                                   border: Border.all(
                                     color: colorScheme.secondary.withValues(alpha: 0.5),
@@ -89,11 +151,11 @@ class MainScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                child: const Text(
-                                  'PHAROS is an advanced cybersecurity application designed to detect voice phishing and deepfakes via real-time microphone monitoring.\n\nIt utilizes a persistent background engine for continuous audio capture during active calls to package and analyze voice data securely.',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    height: 1.6,
+                                child: Text(
+                                  '${t.homeIntro1}\n\n${t.homeIntro2}',
+                                  style: const TextStyle(
+                                    fontSize: 14.5,
+                                    height: 1.5,
                                     color: Color(0xFF475569),
                                   ),
                                   textAlign: TextAlign.justify,
@@ -101,39 +163,29 @@ class MainScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          SizedBox(height: constraints.maxHeight * 0.08),
+                          SizedBox(height: constraints.maxHeight * 0.04),
                           Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(16),
                               color: colorScheme.secondary,
                               boxShadow: [
                                 BoxShadow(
-                                  color: colorScheme.secondary.withValues(
-                                    alpha: 0.3,
-                                  ),
+                                  color: colorScheme.secondary.withValues(alpha: 0.3),
                                   blurRadius: 15,
                                   offset: const Offset(0, 5),
                                 ),
                               ],
                             ),
                             child: ElevatedButton.icon(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const DashboardScreen(),
-                                  ),
-                                );
-                              },
+                              onPressed: () => _open(const DashboardScreen()),
                               icon: const Icon(
                                 Icons.dashboard_customize,
                                 color: Colors.white,
                               ),
-                              label: const Text(
-                                'OPEN DASHBOARD',
+                              label: Text(
+                                t.homeOpenDashboard.toUpperCase(),
                                 style: TextStyle(
-                                  letterSpacing: 2,
+                                  letterSpacing: tracking(context, 2),
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
@@ -141,13 +193,25 @@ class MainScreen extends StatelessWidget {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 18,
-                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 18),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: () => _open(const SetupScreen()),
+                            icon: Icon(Icons.checklist_rtl, color: colorScheme.secondary),
+                            label: Text(
+                              t.homeSetup(_snap?.done ?? 0, Snapshot.total).toUpperCase(),
+                              style: TextStyle(letterSpacing: tracking(context, 1.5), fontWeight: FontWeight.bold, color: colorScheme.secondary),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              side: BorderSide(color: colorScheme.secondary, width: 1.5),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
                           ),
                         ],
@@ -169,7 +233,7 @@ class TechBackgroundPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final linePaint = Paint()
       ..color = const Color(0xFFCBD5E1)
-          .withOpacity(0.5) // Light techy blue-grey
+          .withValues(alpha: 0.5) // Light techy blue-grey
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
@@ -210,7 +274,7 @@ class TechBackgroundPainter extends CustomPainter {
 
     // Draw connecting nodes (small circles)
     final nodePaint = Paint()
-      ..color = const Color(0xFF94A3B8).withOpacity(0.8)
+      ..color = const Color(0xFF94A3B8).withValues(alpha: 0.8)
       ..style = PaintingStyle.fill;
 
     final nodes = [

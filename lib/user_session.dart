@@ -1,4 +1,4 @@
 class UserSession {
   static String mobileNumber = '';
-  static String name = 'JANAK ARORA';
+  static String name = 'PHAROS AGENT';
 }

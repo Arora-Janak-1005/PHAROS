@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../tracking.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../l10n/app_localizations.dart';
 
 class CreditsScreen extends StatelessWidget {
   const CreditsScreen({super.key});
@@ -25,7 +27,7 @@ class CreditsScreen extends StatelessWidget {
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.primary,
-              letterSpacing: 3.0,
+              letterSpacing: tracking(context, 3.0),
             ),
           ),
           const SizedBox(height: 8),
@@ -51,7 +53,7 @@ class CreditsScreen extends StatelessWidget {
         border: Border.all(color: Colors.grey.shade200, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           )
@@ -102,10 +104,10 @@ class CreditsScreen extends StatelessWidget {
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
         title: Text(
-          'CREDITS',
+          AppLocalizations.of(context).creditsTitle,
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.w700,
-            letterSpacing: 2.5,
+            letterSpacing: tracking(context, 2.5),
             color: const Color(0xFF0F172A),
             fontSize: 20,
           ),
@@ -118,13 +120,13 @@ class CreditsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(24.0),
         children: [
-          _buildSectionHeader('MENTOR', context),
+          _buildSectionHeader(AppLocalizations.of(context).creditsMentor, context),
           _buildCreditCard(
             'Dr. Maninder Singh',
             'https://www.linkedin.com/in/msinghthapar/',
           ),
 
-          _buildSectionHeader('GUIDANCE', context),
+          _buildSectionHeader(AppLocalizations.of(context).creditsGuidance, context),
           _buildCreditCard(
             'Mr. Prabhjot Singh',
             'https://www.linkedin.com/in/singh-prabh/',
@@ -134,7 +136,7 @@ class CreditsScreen extends StatelessWidget {
             'https://www.linkedin.com/in/ips610/',
           ),
 
-          _buildSectionHeader('DEVELOPERS', context),
+          _buildSectionHeader(AppLocalizations.of(context).creditsDevelopers, context),
           _buildCreditCard(
             'Ms. Avreet Kaur Bhullar',
             'https://www.linkedin.com/in/avreet-kaur-bhullar/',
