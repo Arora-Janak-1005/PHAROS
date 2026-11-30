@@ -58,7 +58,8 @@ class EngineSink(private val ctx: Context, base: String, private val token: Stri
         )
         if (rank(level) > rank(shown) && chunk.callId == Status.callId) {
             shown = level
-            val why = r.optJSONArray("evidence")?.let { a -> (0 until minOf(a.length(), 2)).joinToString("; ") { a.getString(it) } }.orEmpty()
+            val evidence = r.optJSONArray("evidence")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty()
+            val why = Lang.shownEvidence(evidence).joinToString("; ")
             peakReason = r.optString("reason").ifBlank { "Pattern matches known scam calls" } + if (why.isNotBlank()) " ($why)" else ""
             Verdicts.report(ctx, chunk.callId, level, score, Lang.reason(Lang.of(ctx), peakReason), Lang.tags(peakReason))
         }

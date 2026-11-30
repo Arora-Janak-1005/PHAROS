@@ -30,6 +30,14 @@ class LangTest {
         }
     }
 
+    @Test fun whatTheCallerNamedReachesTheAlertAndIsTranslated() {
+        val all = listOf("based on: \"x\"", "share otp", "pressure", "mentions: AnyDesk (app), HDFC bank (organisation)", "sounds like a known scam: \"y\" (0.80)")
+        assertEquals(listOf("based on: \"x\"", "share otp", "mentions: AnyDesk (app), HDFC bank (organisation)"), Lang.shownEvidence(all))
+        assertEquals(listOf("a", "b"), Lang.shownEvidence(listOf("a", "b", "c")))
+        val out = Lang.reason("pa", "claims to be an official/bank (mentions: AnyDesk (app), HDFC bank (organisation))")
+        assertTrue(out, out.contains(Lang.t("pa", "e_mentions") + ": AnyDesk (" + Lang.t("pa", "k_app") + "), HDFC bank (" + Lang.t("pa", "k_org") + ")"))
+    }
+
     @Test fun aSentenceItDoesNotKnowStaysAsTheEngineWroteIt() {
         assertEquals("something new from a newer engine", Lang.reason("hi", "something new from a newer engine"))
     }

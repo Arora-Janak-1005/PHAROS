@@ -103,7 +103,7 @@ dropping audio (a warning is logged if more than 20 are waiting). `level` is `"s
 
 ### Built-in engine hook (HTTP)
 
-`EngineSink` is the ready-made sink for the PHAROS engine server (`PHAROS_AI_ENGINE/pharos-engine/server.py`). It is
+`EngineSink` is the ready-made sink for the PHAROS engine server ([PHAROS-AI-Engine](https://github.com/NamanmeetSingh/PHAROS-AI-Engine), `pharos-engine/server.py`). It is
 **off by default**: Settings > AI engine > "Send call audio to the engine" (asks for consent every time it is switched
 on) plus the server address and access token. Each chunk is POSTed as raw PCM16 to `/v1/chunk?call=&index=&channel=&start_ms=`
 with an `X-Pharos-Token` header; the JSON verdict comes back and is shown through `Verdicts.report` when the level rises
@@ -116,7 +116,16 @@ The alert card on the dashboard has **Real scam / False alarm** buttons. They PO
 (`EngineSink.feedback`); a server started with `PHAROS_ADAPT=1` uses it to tune how sensitive it is for this user
 (a small bandit over three threshold presets, see `pharos-engine/pharos/feedback.py`). Without the engine switched on the buttons do nothing.
 
-Deployment runbook (build, install, engine hosting, privacy, troubleshooting): `PHAROS_AI_ENGINE/pharos-engine/DEPLOY.md`.
+Deployment runbook (build, install, engine hosting, privacy, troubleshooting): `pharos-engine/DEPLOY.md` in the engine repository.
+
+### What changed with engine v2.2, and why
+
+| Change in the app | Why |
+|---|---|
+| An alert shows the two strongest pieces of evidence **plus** `mentions: ...` when the engine sends it (`Lang.shownEvidence`) | Engine v2.2 names what the caller mentioned (app, organisation, document). The app showed only the first two evidence lines and that line comes after them, so it would almost never have appeared |
+| `mentions` and the four kinds (app, organisation, document, credential) are translated into Hindi and Punjabi (`Lang.kt`, tested in `LangTest.kt`) | Same rule as every other alert phrase. Written without a native reviewer |
+
+Nothing else changes on the phone. The v2.2 additions run on the server: the same **Real scam / False alarm** buttons now also update the model weights when the server has online learning on, and the extra `uncertainty` field in the response is ignored by the app.
 
 ## What the user sees (v1.3)
 
@@ -157,7 +166,7 @@ Deployment runbook (build, install, engine hosting, privacy, troubleshooting): `
 
 ## Build
 
-Needs Flutter 3.44 (Dart 3.12), JDK 17+, Android SDK 36.
+Needs Flutter 3.44 (Dart 3.12), JDK 17+, Android SDK 36. If Gradle says it needs JVM 17, point `JAVA_HOME` at a JDK 17 for that shell.
 
 ```bash
 flutter pub get

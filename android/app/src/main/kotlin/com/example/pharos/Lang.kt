@@ -45,7 +45,11 @@ object Lang {
         return "$why ($ev)"
     }
 
+    /** The alert has room for the two strongest pieces of evidence, plus what the caller named ("mentions: ..."), which the engine lists after them. */
+    fun shownEvidence(all: List<String>): List<String> = (all.take(2) + all.filter { it.startsWith("mentions: ") }).distinct()
+
     private fun evidence(lang: String, s: String): String {
+        if (s.startsWith("mentions: ")) return t(lang, "e_mentions") + KINDS.entries.fold(s.removePrefix("mentions")) { out, (en, key) -> out.replace("($en)", "(" + t(lang, key) + ")") }
         QUOTED.forEach { (p, key) -> if (s.startsWith("$p:")) return t(lang, key) + s.removePrefix(p) }
         val m = URGENCY.matchEntire(s) ?: return s
         val parts = m.groupValues[1].split(", ").joinToString(", ") { URGENCY_WORDS[it]?.let { k -> t(lang, k) } ?: it }
@@ -74,6 +78,7 @@ object Lang {
     fun tags(en: String): String = en.substringBefore(" (").split("; ").mapNotNull { REASONS[it]?.let(TAG::get) }.joinToString(",")
 
     private val QUOTED = listOf("based on" to "e_based", "sounds like a known scam" to "e_known")
+    private val KINDS = mapOf("app" to "k_app", "organisation" to "k_org", "document" to "k_doc", "credential" to "k_cred")
     private val URGENCY = Regex("the caller's voice got (.+) than earlier in the call")
     private val URGENCY_WORDS = mapOf("faster" to "u_faster", "higher-pitched" to "u_pitch", "louder" to "u_louder")
 
@@ -128,6 +133,11 @@ object Lang {
         "r_comply" to listOf("you seem to be following their instructions", "ऐसा लग रहा है कि आप उनके निर्देश मान रहे हैं", "ਇੰਝ ਲੱਗ ਰਿਹਾ ਹੈ ਕਿ ਤੁਸੀਂ ਉਨ੍ਹਾਂ ਦੀਆਂ ਹਦਾਇਤਾਂ ਮੰਨ ਰਹੇ ਹੋ"),
         "r_pattern" to listOf("Pattern matches known scam calls", "यह कॉल जाने-पहचाने स्कैम कॉल जैसी है", "ਇਹ ਕਾਲ ਜਾਣੇ-ਪਛਾਣੇ ਸਕੈਮ ਕਾਲਾਂ ਵਰਗੀ ਹੈ"),
         "e_based" to listOf("based on", "आधार", "ਆਧਾਰ"),
+        "e_mentions" to listOf("mentions", "ज़िक्र", "ਜ਼ਿਕਰ"),
+        "k_app" to listOf("app", "ऐप", "ਐਪ"),
+        "k_org" to listOf("organisation", "संस्था", "ਸੰਸਥਾ"),
+        "k_doc" to listOf("document", "दस्तावेज़", "ਦਸਤਾਵੇਜ਼"),
+        "k_cred" to listOf("credential", "गोपनीय जानकारी", "ਗੁਪਤ ਜਾਣਕਾਰੀ"),
         "e_known" to listOf("sounds like a known scam", "जाने-पहचाने स्कैम जैसा लगता है", "ਜਾਣੇ-ਪਛਾਣੇ ਸਕੈਮ ਵਰਗਾ ਲੱਗਦਾ ਹੈ"),
         "e_urgency" to listOf("the caller's voice got %s than earlier in the call", "कॉल करने वाला पहले से ज़्यादा %s बोलने लगा", "ਕਾਲ ਕਰਨ ਵਾਲਾ ਪਹਿਲਾਂ ਨਾਲੋਂ ਵੱਧ %s ਬੋਲਣ ਲੱਗ ਪਿਆ"),
         "u_faster" to listOf("faster", "तेज़", "ਤੇਜ਼"),
