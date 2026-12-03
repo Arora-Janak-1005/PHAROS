@@ -20,6 +20,8 @@
          Both are ordinary runtime permissions (not privileged), so they need no entry in the privapp allowlist. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
+    <!-- Only used by TrustedContact.kt: warnings from the one paired phone set as the trusted contact. An ordinary runtime permission. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Only so the setup checklist can offer to exempt PHAROS from battery optimisation (the system asks the user). -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 

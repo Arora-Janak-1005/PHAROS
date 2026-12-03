@@ -59,14 +59,51 @@ object Alerts {
         return Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_bg_service_small), text, pi).build()
     }
 
-    /** Heads-up notification plus a vibration pattern: the phone is at the user's ear, so haptics matter most. */
+    /** The current call's alert: the engine's finding and the trusted contact's word, kept apart. */
+    private val current = CallAlert()
+
+    /** An engine alert. */
+    @Synchronized
     fun show(ctx: Context, callId: String, level: String, reason: String) {
-        val scam = level == "scam"
+        current.fromEngine(callId, level, reason)
+        post(ctx, callId)
+    }
+
+    /** The trusted contact spoke about the call in progress -> "shown" | "withdrawn" | "nothing". */
+    @Synchronized
+    fun trusted(ctx: Context, callId: String, said: String): String {
+        if (!current.fromContact(callId, said)) return "nothing"
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.cancel(ALERT_ID) // posted afresh, so it pops up again instead of changing silently
+        if (said != "safe") { post(ctx, callId); return "shown" }
+        val line = Lang.t(ctx, "tc_safe")
+        val n = Notification.Builder(ctx, ALERT)
+            .setSmallIcon(R.drawable.ic_bg_service_small)
+            .setContentTitle(Lang.t(ctx, "tc_ok_title"))
+            .setContentText(line)
+            .setStyle(Notification.BigTextStyle().bigText(line))
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setAutoCancel(true)
+            .setTimeoutAfter(ALERT_TTL_MS)
+            .setContentIntent(openApp(ctx))
+            .build()
+        nm.notify(ALERT_ID, n)
+        vibrate(ctx, longArrayOf(0, 150))
+        return "withdrawn"
+    }
+
+    /** Heads-up notification plus a vibration pattern: the phone is at the user's ear, so haptics matter most. */
+    private fun post(ctx: Context, callId: String) {
+        val scam = current.level() == "scam"
+        // When the trusted contact has spoken, that is the first line (visible without expanding) and the engine's own finding is named as PHAROS's.
+        val said = if (current.contact == "scam" || current.contact == "warn") Lang.t(ctx, "tc_" + current.contact) else ""
+        val found = if (current.engine == "safe") "" else current.engineReason
+        val text = if (said.isEmpty()) found else if (found.isEmpty()) said else "$said\nPHAROS: $found"
         val n = Notification.Builder(ctx, ALERT)
             .setSmallIcon(R.drawable.ic_bg_service_small)
             .setContentTitle(Lang.t(ctx, if (scam) "a_scam" else "a_warn"))
-            .setContentText(reason)
-            .setStyle(Notification.BigTextStyle().bigText(reason))
+            .setContentText(said.ifEmpty { found })
+            .setStyle(Notification.BigTextStyle().bigText(text))
             .setCategory(Notification.CATEGORY_ALARM)
             .setAutoCancel(true)
             .setTimeoutAfter(ALERT_TTL_MS)
@@ -79,11 +116,14 @@ object Alerts {
     }
 
     /** After the call: what PHAROS found, with the two answer buttons. Replaces the alert of that call. */
+    @Synchronized
     fun summary(ctx: Context, callId: String, level: String, reasonEn: String, durMs: Long) {
         val lang = Lang.of(ctx)
         val dur = Lang.duration(lang, durMs)
         val flagged = level != "safe"
-        val text = if (flagged) Lang.t(lang, "s_flag_text", Lang.reason(lang, reasonEn), dur) else Lang.t(lang, "s_safe_text", dur)
+        val found = if (flagged) Lang.t(lang, "s_flag_text", Lang.reason(lang, reasonEn), dur) else Lang.t(lang, "s_safe_text", dur)
+        // The title and the rest of the text are the engine's own result; what the trusted contact said is added as a separate line.
+        val text = if (current.callId == callId && current.contact.isNotEmpty()) Lang.t(lang, "tc_" + current.contact) + "\n" + found else found
         val b = Notification.Builder(ctx, SUMMARY)
             .setSmallIcon(R.drawable.ic_bg_service_small)
             .setContentTitle(Lang.t(lang, when (level) { "scam" -> "s_scam_title"; "warn" -> "s_warn_title"; else -> "s_safe_title" }))
@@ -113,7 +153,9 @@ object Alerts {
     }
 
     /** A new call is starting: nothing from an earlier call (alert, outage notice, summary) may still be on screen. */
+    @Synchronized
     fun clearCall(ctx: Context) {
+        current.start("")
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.cancel(ALERT_ID); nm.cancel(DOWN_ID); nm.cancel(SUMMARY_ID)
         Status.lastScamAt = 0L

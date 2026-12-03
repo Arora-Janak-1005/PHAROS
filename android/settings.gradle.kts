@@ -24,3 +24,4 @@ plugins {
 }
 
 include(":app")
+include(":trusted") // the trusted contact's three-button sender; see android/trusted

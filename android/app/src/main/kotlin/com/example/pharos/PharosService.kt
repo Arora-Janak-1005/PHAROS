@@ -55,6 +55,7 @@ class PharosService : Service() {
         Thread(r, "pharos-sinks")
     }
     private var wake: PowerManager.WakeLock? = null
+    private var trusted: TrustedContactListener? = null
 
     // Only touched on the `h` thread.
     private var recorder: CallRecorder? = null
@@ -91,6 +92,7 @@ class PharosService : Service() {
         wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "pharos:capture")
         audio.addOnModeChangedListener(Executor { h.post(it) }, modeListener)
         h.post(tick)
+        trusted = TrustedContactListener(applicationContext).also { it.start() } // idle until a trusted contact is set
         Status.service = true
         Bridge.log("[SVC] monitoring started")
         publish()
@@ -115,7 +117,11 @@ class PharosService : Service() {
                 }, 700)
             }
             REFRESH -> h.post { Alerts.ensureChannels(this); notify(statusText(recorder != null)) }
-            CONFIG -> Settings.save(this, intent?.extras?.let { x -> x.keySet().associateWith { k -> x.get(k) } } ?: emptyMap<String, Any?>())
+            CONFIG -> {
+                Settings.save(this, intent?.extras?.let { x -> x.keySet().associateWith { k -> x.get(k) } } ?: emptyMap<String, Any?>())
+                // not part of Settings on purpose: the app's screens never see or change it
+                intent?.getStringExtra("trustedContact")?.let { TrustedContact.setAddress(this, it) }
+            }
         }
         return START_STICKY
     }
@@ -204,6 +210,7 @@ class PharosService : Service() {
     }
 
     override fun onDestroy() {
+        trusted?.stop()
         if (::h.isInitialized) {
             h.removeCallbacksAndMessages(null)
             audio.removeOnModeChangedListener(modeListener)

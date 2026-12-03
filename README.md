@@ -164,6 +164,24 @@ Nothing else changes on the phone. The v2.2 additions run on the server: the sam
   The Hindi and Punjabi were written without a native reviewer: have a native speaker read them before the demo. The Capture Lab stays English (a developer tool),
   and what was heard on the call is shown exactly as heard.
 
+## Trusted contact warning (v1.4)
+
+A human fail-safe beside the engine: one paired phone, belonging to someone the user trusts, can warn them **during a call** over Bluetooth. It works even when the engine server is slow, unreachable or wrong. **It is a person's opinion, not a detection**, and the app says so on every notification it causes. When showing PHAROS to anyone, present it as that.
+
+* The trusted contact's phone runs a separate three-button app, `android/trusted` ("PHAROS Trusted Contact"): **Scam**, **Suspicious**, **Not a scam**. It says whether the warning was delivered.
+* **Scam / Suspicious:** the usual PHAROS alert, whose first line is *Your trusted contact says this is a scam* (or *...says this call is suspicious*). If the engine had found something too, its reason follows on its own line, marked `PHAROS:`.
+* **Not a scam:** if an alert was raised in this call, by the engine or by the contact, it is replaced by *Your trusted contact says this call is OK*. If none was raised, nothing happens. A later, new engine alert is still shown.
+* **The engine's result is never changed:** verdicts, score, learning, the dashboard and the call summary's title stay the engine's own. The summary adds the contact's line. What the contact sent is logged apart (`[TRUSTED CONTACT]` in the log, `files/trusted_contact.log`).
+* Outside a call nothing is shown. The PHAROS phone answers only the one address it was told to trust, over a paired (encrypted) link; it listens only while the PHAROS service runs. There is no screen for this on the PHAROS phone, so it can only be set up or switched off from a computer.
+
+Setup (once):
+
+1. `(cd android && ./gradlew :trusted:assembleRelease)`, then install `build/trusted/outputs/apk/release/trusted-release.apk` on the trusted contact's phone and allow **Nearby devices**.
+2. Pair the two phones in Bluetooth settings.
+3. On the PHAROS phone: `adb shell pm grant com.example.pharos android.permission.BLUETOOTH_CONNECT`
+4. Name the trusted phone by its Bluetooth address (rooted phone; `""` switches the feature off):
+   `adb shell "su -c 'am start-foreground-service -n com.example.pharos/.PharosService -a pharos.CONFIG --es trustedContact AA:BB:CC:DD:EE:FF'"`
+
 ## Build
 
 Needs Flutter 3.44 (Dart 3.12), JDK 17+, Android SDK 36. If Gradle says it needs JVM 17, point `JAVA_HOME` at a JDK 17 for that shell.
@@ -183,6 +201,7 @@ flutter run                                  # or: flutter build apk --debug
 | `android/.../CallRecorder.kt` | AudioRecord loop, source fallback, chunking |
 | `android/.../Audio.kt` | sources, settings, PCM/WAV helpers, `ChunkAssembler` |
 | `android/.../Sinks.kt`, `Alerts.kt` | AI-engine hook, notifications/vibration |
+| `android/.../TrustedContact.kt`, `android/trusted/` | trusted contact warning: the listener, and the three-button sender app |
 | `android/.../Probe.kt` | Capture Lab measurements |
 | `lib/native/pharos_native.dart` | Flutter <-> service bridge |
 | `lib/screens/` | dashboard, Capture Lab, preferences, auth, credits |
